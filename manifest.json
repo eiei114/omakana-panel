@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "eiei114.omakana",
+  "name": "Omakana",
+  "version": "0.1.0",
+  "author": "eiei114",
+  "license": "MIT",
+  "description": "Status, input history and misconversions of the Omakana Japanese input method.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Omakana",
+    "description": "Switch Omakana on and off, control its input history, and review input that converted badly.",
+    "category": "Status",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "checkUpdates": false },
+    "schema": [
+      {
+        "key": "checkUpdates",
+        "type": "boolean",
+        "label": "Check GitHub for a new version once a day",
+        "defaultValue": false
+      }
+    ]
+  }
+}

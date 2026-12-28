@@ -1,0 +1,28 @@
+{
+  "tooltip.on": "Omakana is on",
+  "tooltip.off": "Omakana is off",
+  "tooltip.missing": "Omakana is not installed",
+  "missing.text": "This panel needs the Omakana input method, which is installed separately.",
+  "missing.button": "How to install",
+  "stopped.text": "fcitx5 is not running.",
+  "disabled.text": "Omakana is installed, but not among your input methods yet.",
+  "disabled.button": "Add it",
+  "input.label": "Japanese input",
+  "input.description": "Super + I switches it too",
+  "history.label": "Input history",
+  "history.on": {
+    "one": "%1 entry, kept on this computer. Turn Omakana off before typing a password in a terminal.",
+    "other": "%1 entries, kept on this computer. Turn Omakana off before typing a password in a terminal."
+  },
+  "history.off": "Remembers your picks across restarts and lists what converted badly",
+  "review.title": "Worth a second look, last 7 days",
+  "review.cancelled": "cancelled",
+  "update.idle": "Asks GitHub only when you press this",
+  "update.check": "Check for updates",
+  "update.checking": "Checking…",
+  "update.current": "This is the latest version",
+  "update.available": "Version %1 is out",
+  "update.open": "Open",
+  "update.failed": "Could not reach GitHub",
+  "error.action": "That did not work"
+}

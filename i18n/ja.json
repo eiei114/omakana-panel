@@ -1,0 +1,27 @@
+{
+  "tooltip.on": "Omakana はオンです",
+  "tooltip.off": "Omakana はオフです",
+  "tooltip.missing": "Omakana が入っていません",
+  "missing.text": "このパネルを使うには、別に Omakana 本体を入れてください。",
+  "missing.button": "入れ方を見る",
+  "stopped.text": "fcitx5 が動いていません。",
+  "disabled.text": "Omakana は入っていますが、入力方式にまだ加わっていません。",
+  "disabled.button": "加える",
+  "input.label": "日本語入力",
+  "input.description": "Super + I でも切り替えられます",
+  "history.label": "入力履歴",
+  "history.on": {
+    "other": "%1件をこのマシンに残しています。端末でパスワードを打つときは Omakana をオフにしてください"
+  },
+  "history.off": "選んだ候補を再起動の後も覚え、うまく変換できなかった入力を見返せます",
+  "review.title": "見返したい入力（直近7日）",
+  "review.cancelled": "取り消し",
+  "update.idle": "押したときだけ GitHub に確かめます",
+  "update.check": "新しい版を確認",
+  "update.checking": "確認中…",
+  "update.current": "最新の版です",
+  "update.available": "%1 が出ています",
+  "update.open": "開く",
+  "update.failed": "GitHub に接続できませんでした",
+  "error.action": "うまくいきませんでした"
+}

@@ -1,0 +1,63 @@
+<img src="preview.png" alt="Omakana panel" width="420">
+
+# Omakana panel
+
+A bar widget for [Omakana](https://github.com/eiei114/omakana), a Japanese input method for Omarchy.
+This is an unofficial community project.
+
+- See whether Omakana is on, and switch it
+- Turn its input history on and off, and see how much it holds
+- Look back at input from the last 7 days that you had to correct
+- Check for a new version of Omakana
+
+**日本語:** [Omakana](https://github.com/eiei114/omakana) を上部バーから操作するパネルです。オン・オフ、入力履歴、
+うまく変換できなかった入力の見返し、新しい版の確認ができます。Omarchy の言語が日本語なら、表示も日本語になります。
+
+## Requirements
+
+- Omarchy 4.5 or later
+- [Omakana](https://github.com/eiei114/omakana#入れる) itself, installed separately. Without it the panel only shows a link
+  to its instructions. The review list and the version number need Omakana 0.1.1 or later.
+- `curl` for the update check, and `xdg-open` for links; Omarchy has both
+
+## Install
+
+```bash
+omarchy plugin add https://github.com/eiei114/omakana-panel --enable
+```
+
+Left click opens the panel. Middle click switches Omakana on and off.
+
+## Remove
+
+```bash
+omarchy plugin remove eiei114.omakana
+```
+
+This leaves Omakana and its history alone.
+
+## What it runs and reads
+
+- `omakana status` and `omakana history report` when the shell starts and when you open the panel. These read the input
+  history in `~/.local/state/omakana/`, if you turned it on. It is shown in the panel and goes nowhere else.
+- `omakana enable`, `omakana history on|off` and `fcitx5-remote -s` when you press the matching control.
+- One request to `api.github.com` when you press **Check for updates**. To let it check by itself, one minute after the
+  shell starts and then once a day, turn this on:
+
+  ```bash
+  omarchy bar set eiei114.omakana checkUpdates true --json
+  ```
+
+  It is off by default. The panel never downloads or installs an update; it opens the release page.
+
+## Develop
+
+```bash
+node --test tests/
+omarchy plugin validate .
+omarchy agent look plugin .
+```
+
+## License
+
+[MIT](LICENSE)
