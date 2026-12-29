@@ -13,12 +13,34 @@ const plain = (value) => JSON.parse(JSON.stringify(value))
 
 test("reads the status and rejects anything else", () => {
   assert.deepEqual(plain(Model.status('{"version":"0.1.1","running":true,"enabled":true,"active":false,"history":true,"entries":12}')),
-    { version: "0.1.1", running: true, enabled: true, active: false, history: true, entries: 12 })
+    { version: "0.1.1", running: true, enabled: true, active: false, history: true, entries: 12, optimize: null })
   // 0.1.0 は version を返さない
   assert.equal(Model.status('{"running":true}').version, "")
   for (const raw of ["", "null", "[]", "not json", '"text"']) assert.equal(Model.status(raw), null)
   assert.equal(Model.status('{"entries":"-5","version":"<b>1</b>"}').entries, 0)
   assert.equal(Model.status('{"version":"<b>1</b>"}').version, "")
+})
+
+test("reads the optimize state, which older versions do not have", () => {
+  const read = (optimize) => plain(Model.status(JSON.stringify({ optimize })).optimize)
+  assert.deepEqual(read({ auto: 300, agent: "fx", supported: true, running: false, pending: 12, corrected: 3, last: "2026-01-05T09:00:00+09:00",
+    result: "ok", error: "", count: 1, added: [["おまーきー", "Omarchy"]] }),
+    { auto: 300, agent: "fx", supported: true, running: false, pending: 12, result: "ok", error: "", count: 1, corrected: 3, reason: "agent",
+      added: [{ reading: "おまーきー", text: "Omarchy" }] })
+  for (const bad of [null, [], "text", 3]) assert.equal(read(bad), null)
+  assert.deepEqual(read({ auto: "x", result: "<b>", added: [null, "x", ["only"], ["a", ""], ["b", "B\nC"]] }).added, [{ reading: "b", text: "B C" }])
+  assert.equal(read({ agent: "claude" }).agent, "Claude Code")
+  assert.equal(read({ agent: "constructor" }).agent, "constructor")
+  assert.equal(read({ reason: "timeout" }).reason, "timeout")
+  assert.equal(Model.plainBody("<b>AT&T</b> &lt;b&#62;"), "‹b›AT&T‹/b› ＆lt;b＆#62;")
+  assert.equal(read({ auto: -5, result: "<b>" }).auto, 0)
+  assert.equal(read({ result: "<b>" }).result, "")
+})
+
+test("offers the chosen threshold among the usual ones", () => {
+  assert.deepEqual(plain(Model.thresholds(0)), [0, 100, 300, 1000])
+  assert.deepEqual(plain(Model.thresholds(300)), [0, 100, 300, 1000])
+  assert.deepEqual(plain(Model.thresholds(500)), [0, 100, 300, 500, 1000])
 })
 
 test("compares versions", () => {

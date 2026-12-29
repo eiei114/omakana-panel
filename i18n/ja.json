@@ -16,6 +16,50 @@
   "history.off": "選んだ候補を再起動の後も覚え、うまく変換できなかった入力を見返せます",
   "review.title": "見返したい入力（直近7日）",
   "review.cancelled": "取り消し",
+  "optimize.title": "最適化",
+  "optimize.description": "直した入力を %1 に見せて、足りない語を自分の辞書に加えます。使うモデルによっては外部に送られます",
+  "optimize.needsHistory": "入力履歴をオンにすると使えます",
+  "optimize.unsupported": "既定のエージェント %1 では使えません。使えるのは fx、Claude Code、Codex、Pi です",
+  "optimize.noAgent": "既定のエージェントを選ぶと使えます。使えるのは fx、Claude Code、Codex、Pi です",
+  "optimize.choose": "エージェントを選ぶ",
+  "optimize.chooseByHand": "エージェントの一覧が上部バーにありません。端末で omarchy default agent claude のように選んでください",
+  "optimize.auto": "自動",
+  "optimize.off": "オフ",
+  "optimize.every": "%1件",
+  "optimize.corrected": {
+    "other": "直した入力 %1件"
+  },
+  "optimize.noCorrected": "新しく直した入力はありません",
+  "optimize.left": {
+    "other": "入力があと%1件たまると自動で実行"
+  },
+  "optimize.soon": "まもなく自動で実行します",
+  "optimize.run": "今すぐ実行",
+  "optimize.running": "実行中…",
+  "optimize.asking": "%1 が見ています",
+  "optimize.wait": "数分かかることがあります。閉じても続きます",
+  "optimize.added": {
+    "other": "最後に加えた語 %1件"
+  },
+  "optimize.undo": "すべて外す",
+  "optimize.remove": "この語を外す",
+  "optimize.more": {
+    "other": "ほか%1件。omakana words で見られます"
+  },
+  "optimize.nothing": "前回、加える語はありませんでした",
+  "optimize.failed": "%1 が失敗しました: %2",
+  "optimize.failed.timeout": "%1 から答えが返りませんでした",
+  "optimize.failed.unreadable": "%1 の答えを読めませんでした",
+  "optimize.failed.missing": "%1 が見つかりませんでした",
+  "optimize.retry": "（自動では、しばらくあけて試し直します）",
+  "notice.added": {
+    "other": "辞書に%1語を加えました"
+  },
+  "notice.words": "%1。上部バーのパネルから外せます",
+  "notice.separator": "、",
+  "notice.nothing": "加える語はありませんでした",
+  "notice.failed": "最適化できませんでした",
+  "notice.open": "理由は上部バーのパネルで見られます",
   "update.idle": "押したときだけ GitHub に確かめます",
   "update.check": "新しい版を確認",
   "update.checking": "確認中…",

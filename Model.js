@@ -34,6 +34,41 @@ function newer(candidate, current) {
   return false
 }
 
+var agentNames = { claude: "Claude Code", codex: "Codex", pi: "Pi" }
+
+function agentName(value) {
+  var id = clean(value, 24)
+  return agentNames.hasOwnProperty(id) ? agentNames[id] : id
+}
+
+// 通知の本文はマークアップとして読まれ、実体参照も戻されるので、形の似た字に替える。
+function plainBody(value) {
+  return String(value).replace(/</g, "‹").replace(/>/g, "›").replace(/&(?=#?[a-z0-9]+;)/gi, "＆")
+}
+
+// 0.2.0 までの Omakana は最適化の状態を返さない。そのときは null。
+function optimize(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null
+  var added = Array.isArray(value.added) ? value.added : []
+  var words = []
+  for (var i = 0; i < added.length && words.length < 30; i++)
+    if (Array.isArray(added[i]) && clean(added[i][0], 24) && clean(added[i][1], 40))
+      words.push({ reading: clean(added[i][0], 24), text: clean(added[i][1], 40) })
+  return {
+    auto: count(value.auto),
+    agent: agentName(value.agent),
+    supported: value.supported === true,
+    running: value.running === true,
+    pending: count(value.pending),
+    corrected: count(value.corrected),
+    result: value.result === "ok" || value.result === "failed" ? value.result : "",
+    error: clean(value.error, 160),
+    reason: ["timeout", "unreadable", "missing"].indexOf(value.reason) >= 0 ? value.reason : "agent",
+    count: count(value.count),
+    added: words
+  }
+}
+
 function status(raw) {
   var value = parse(raw)
   if (!value) return null
@@ -43,8 +78,16 @@ function status(raw) {
     enabled: value.enabled === true,
     active: value.active === true,
     history: value.history === true,
-    entries: count(value.entries)
+    entries: count(value.entries),
+    optimize: optimize(value.optimize)
   }
+}
+
+// 選べる件数。コマンドで決めた件数も並べる。
+function thresholds(current) {
+  var values = [0, 100, 300, 1000]
+  if (current > 0 && values.indexOf(current) < 0) values.push(current)
+  return values.sort(function(a, b) { return a - b })
 }
 
 // 打ち直したものと選び直したものを、見返す価値のある順に limit 件まで。
@@ -67,4 +110,4 @@ function review(raw, limit) {
   return rows.slice(0, limit)
 }
 
-if (typeof module !== "undefined") module.exports = { clean: clean, version: version, newer: newer, status: status, review: review }
+if (typeof module !== "undefined") module.exports = { optimize: optimize, clean: clean, version: version, newer: newer, status: status, review: review, thresholds: thresholds, plainBody: plainBody }

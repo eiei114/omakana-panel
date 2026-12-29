@@ -17,6 +17,55 @@
   "history.off": "Remembers your picks across restarts and lists what converted badly",
   "review.title": "Worth a second look, last 7 days",
   "review.cancelled": "cancelled",
+  "optimize.title": "Optimize",
+  "optimize.description": "Shows %1 the input you corrected, and adds the missing words to your dictionary. Depending on its model, that input leaves this computer.",
+  "optimize.needsHistory": "Turn on input history to use this",
+  "optimize.unsupported": "Your default agent, %1, cannot be used for this. fx, Claude Code, Codex and Pi can.",
+  "optimize.noAgent": "Choose a default agent to use this: fx, Claude Code, Codex or Pi.",
+  "optimize.choose": "Choose an agent",
+  "optimize.chooseByHand": "The bar has no agent list to open. Choose one in a terminal, like: omarchy default agent claude",
+  "optimize.auto": "Automatic",
+  "optimize.off": "Off",
+  "optimize.every": "%1",
+  "optimize.corrected": {
+    "one": "%1 correction to look at",
+    "other": "%1 corrections to look at"
+  },
+  "optimize.noCorrected": "No new corrections",
+  "optimize.left": {
+    "one": "Runs by itself after %1 more entry",
+    "other": "Runs by itself after %1 more entries"
+  },
+  "optimize.soon": "Runs by itself in a few minutes",
+  "optimize.run": "Run now",
+  "optimize.running": "Running…",
+  "optimize.asking": "%1 is looking",
+  "optimize.wait": "This can take a few minutes, and goes on if you close the panel",
+  "optimize.added": {
+    "one": "%1 word added last",
+    "other": "%1 words added last"
+  },
+  "optimize.undo": "Remove all",
+  "optimize.remove": "Remove this word",
+  "optimize.more": {
+    "one": "%1 more, listed by omakana words",
+    "other": "%1 more, listed by omakana words"
+  },
+  "optimize.nothing": "Nothing to add last time",
+  "optimize.failed": "%1 failed: %2",
+  "optimize.failed.timeout": "%1 did not answer",
+  "optimize.failed.unreadable": "Could not read the answer from %1",
+  "optimize.failed.missing": "Could not find %1",
+  "optimize.retry": " (retries by itself in a few hours)",
+  "notice.added": {
+    "one": "Added %1 word to your dictionary",
+    "other": "Added %1 words to your dictionary"
+  },
+  "notice.words": "%1. Remove them from the panel in the bar.",
+  "notice.separator": ", ",
+  "notice.nothing": "There was nothing to add",
+  "notice.failed": "Could not optimize",
+  "notice.open": "The panel in the bar says why",
   "update.idle": "Asks GitHub only when you press this",
   "update.check": "Check for updates",
   "update.checking": "Checking…",

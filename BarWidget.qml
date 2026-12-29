@@ -13,25 +13,31 @@ BarWidget {
 
   readonly property string repository: "https://github.com/eiei114/omakana"
   readonly property int reviewRows: 5
+  readonly property int addedRows: 4
 
   property bool popupOpen: false
   property bool loaded: false
   property bool installed: false
-  property var info: ({ version: "", running: false, enabled: false, active: false, history: false, entries: 0 })
+  property var info: ({ version: "", running: false, enabled: false, active: false, history: false, entries: 0, optimize: null })
   property var rows: []
   property string latest: ""
   property string updateState: "" // "", checking, current, available, failed
   property bool failed: false
+  property bool noAgentList: false
+  property bool stale: false     // status を読んでいる間に、また変わった
+  property string announce: ""   // 終わった最適化を知らせる: "", manual, auto
 
   // シェルが見ている fcitx5 の状態。バーの言語表示と同じもの。
   readonly property var live: InputMethodState.state || ({})
   readonly property bool active: installed && (live.current !== undefined ? live.current === "omakana" : info.active)
   readonly property bool ready: installed && info.running && info.enabled
+  readonly property bool optimizing: optimizeProc.running || (info.optimize !== null && info.optimize.running)
 
   function close() { popupOpen = false }
 
   function refresh() {
-    if (!statusProc.running) statusProc.running = true
+    if (statusProc.running) root.stale = true
+    else statusProc.running = true
     if (!reportProc.running) reportProc.running = true
   }
 
@@ -40,6 +46,35 @@ BarWidget {
     root.failed = false
     actionProc.command = command
     actionProc.running = true
+  }
+
+  function optimize(automatic) {
+    if (optimizeProc.running) return
+    optimizeProc.automatic = automatic === true
+    optimizeProc.command = automatic === true ? ["omakana", "optimize", "--if-due"] : ["omakana", "optimize"]
+    optimizeProc.running = true
+  }
+
+  function chooseAgent() {
+    root.close()
+    agentsProc.running = true
+  }
+
+  // パネルを閉じている間に終わったら知らせる。自動のときは、辞書が変わったときだけ。
+  function notify() {
+    var kind = root.announce
+    var state = root.info.optimize
+    root.announce = ""
+    if (kind === "" || root.popupOpen || !state) return
+    var added = state.result === "ok" ? state.count : 0
+    if (kind === "auto" && added === 0) return
+    var words = state.added.map(function(word) { return Model.plainBody(word.text) })
+    noticeProc.command = ["omarchy-notification-send", "--app-name", "Omakana", "-g", "󱌴",
+      added > 0 ? strings.tn("notice.added", added).arg(Commons.I18n.formatNumber(added))
+        : state.result === "failed" ? strings.t("notice.failed") : strings.t("notice.nothing"),
+      added > 0 ? strings.t("notice.words").arg(words.slice(0, 5).join(strings.t("notice.separator")) + (words.length > 5 ? "…" : ""))
+        : state.result === "failed" ? strings.t("notice.open") : ""]
+    noticeProc.running = true
   }
 
   function checkUpdate() {
@@ -88,6 +123,22 @@ BarWidget {
     onTriggered: root.checkUpdate()
   }
 
+  // 自動で行うか、件数がたまったかは omakana が決める。モニターごとにバーがあっても、動くのは1つだけ。
+  Timer {
+    running: root.installed && root.info.optimize !== null
+    interval: 600000
+    repeat: true
+    onTriggered: root.optimize(true)
+  }
+
+  // ほかで動いている最適化が終わるのを待つ。
+  Timer {
+    running: root.popupOpen && root.info.optimize !== null && root.info.optimize.running && !optimizeProc.running
+    interval: 3000
+    repeat: true
+    onTriggered: root.refresh()
+  }
+
   Process {
     id: statusProc
     // コマンドがなくても onExited が来るように、シェルから呼ぶ。
@@ -98,6 +149,12 @@ BarWidget {
       root.installed = value !== null
       if (value) root.info = value
       root.loaded = true
+      if (root.stale) {
+        root.stale = false
+        Qt.callLater(root.refresh)
+      } else {
+        root.notify()
+      }
     }
   }
 
@@ -113,6 +170,30 @@ BarWidget {
     onExited: function(code) {
       root.failed = code !== 0
       root.refresh()
+    }
+  }
+
+  // うまくいかなかった理由は、次の status に入る。
+  Process {
+    id: optimizeProc
+    property bool automatic: false
+    // まだ行わないときと、ほかのモニターのバーが行っているときは、何も書かない。
+    stdout: StdioCollector { id: optimizeOut; waitForEnd: true }
+    onExited: {
+      if (optimizeOut.text !== "") root.announce = automatic ? "auto" : "manual"
+      if (optimizeOut.text !== "" || !automatic) root.refresh()
+    }
+  }
+
+  Process { id: noticeProc }
+
+  // エージェントの一覧は、バーに置いていなければ開けない。そのときは端末での選び方を出す。
+  Process {
+    id: agentsProc
+    command: ["omarchy-shell", "omarchy.agents", "open"]
+    onExited: function(code) {
+      root.noAgentList = code !== 0
+      if (code !== 0) root.popupOpen = true
     }
   }
 
