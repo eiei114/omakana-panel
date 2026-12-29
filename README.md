@@ -18,12 +18,14 @@ This is an unofficial community project.
 ## Requirements
 
 - Omarchy 4.5 or later
-- [Omakana](https://github.com/eiei114/omakana#入れる) itself, installed separately. Without it the panel only shows a link
+- [Omakana](https://github.com/eiei114/omakana#入れる) itself. Without it the panel only shows a link
   to its instructions. The review list and the version number need Omakana 0.1.1 or later, and the
   Optimize section 0.3.0 or later.
 - `curl` for the update check, and `xdg-open` for links; Omarchy has both
 
 ## Install
+
+[Omakana's one-line installer](https://github.com/eiei114/omakana#入れる) adds this panel for you on Omarchy. To add only the panel:
 
 ```bash
 omarchy plugin add https://github.com/eiei114/omakana-panel --enable
