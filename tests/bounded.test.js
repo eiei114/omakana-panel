@@ -64,7 +64,7 @@ describe("a bounded command", { skip, concurrency: true }, () => {
   })
 
   test("does not wait for a child that keeps the output open", async () => {
-    const result = await run(bounded(1, 10, ["bash", "-c", "setsid sleep 12 & exit 0"]))
+    const result = await run(bounded(1, 10, ["bash", "-c", "set -m; sleep 12 & exit 0"]))
     assert.equal(result.status, 124)
     assert.ok(result.seconds < 9, `${result.seconds}`)
   })
