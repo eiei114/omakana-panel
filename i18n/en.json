@@ -4,6 +4,7 @@
   "tooltip.missing": "Omakana is not installed",
   "missing.text": "This panel needs the Omakana input method, which is installed separately.",
   "missing.button": "How to install",
+  "unanswered.text": "Omakana did not answer. Open this panel again to retry.",
   "stopped.text": "fcitx5 is not running.",
   "disabled.text": "Omakana is installed, but not among your input methods yet.",
   "disabled.button": "Add it",

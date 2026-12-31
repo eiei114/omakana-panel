@@ -21,7 +21,7 @@ This is an unofficial community project.
 - [Omakana](https://github.com/eiei114/omakana#入れる) itself. Without it the panel only shows a link
   to its instructions. The review list and the version number need Omakana 0.1.1 or later, and the
   Optimize section 0.3.0 or later.
-- `curl` for the update check, and `xdg-open` for links; Omarchy has both
+- `curl` for the update check, `xdg-open` for links, and `bash` and `timeout` to run commands; Omarchy has them all
 
 ## Install
 
@@ -62,6 +62,11 @@ This leaves Omakana and its history alone.
   ```
 
   It is off by default. The panel never downloads or installs an update; it opens the release page.
+
+Every command it waits for has a deadline and a cap on the output it keeps, applied before the output reaches the shell:
+10 seconds and 64 KiB for the status, 15 seconds and 512 KiB for the history report, 15 seconds and 256 KiB for the update
+check, and 330 seconds for optimizing, just past the 300 that Omakana itself gives your agent. The rest get 5 to 15 seconds
+and none of their output is kept. A command that ignores its deadline is killed 5 seconds later.
 
 ## Develop
 

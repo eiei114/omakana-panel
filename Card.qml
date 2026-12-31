@@ -47,14 +47,23 @@ Column {
     }
   }
 
+  // ---- 本体が答えない
+
+  Label {
+    visible: root.widget.unanswered
+    text: root.texts.t("unanswered.text")
+    color: Commons.Color.urgent
+    font.pixelSize: Style.font.caption
+  }
+
   // ---- 本体が入っていない
 
   Label {
-    visible: root.widget.loaded && !root.widget.installed
+    visible: root.widget.loaded && !root.widget.installed && !root.widget.unanswered
     text: root.texts.t("missing.text")
   }
   Button {
-    visible: root.widget.loaded && !root.widget.installed
+    visible: root.widget.loaded && !root.widget.installed && !root.widget.unanswered
     text: root.texts.t("missing.button")
     iconText: "󰏌"
     bordered: true

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
@@ -23,6 +24,7 @@ BarWidget {
   property string latest: ""
   property string updateState: "" // "", checking, current, available, failed
   property bool failed: false
+  property bool unanswered: false // omakana はあるのに、status が読めなかった
   property bool noAgentList: false
   property bool stale: false     // status を読んでいる間に、また変わった
   property string announce: ""   // 終わった最適化を知らせる: "", manual, auto
@@ -44,14 +46,17 @@ BarWidget {
   function act(command) {
     if (actionProc.running) return
     root.failed = false
-    actionProc.command = command
+    actionProc.command = Model.bounded(15, 0, command)
     actionProc.running = true
   }
 
   function optimize(automatic) {
     if (optimizeProc.running) return
+    if (automatic !== true) root.failed = false
     optimizeProc.automatic = automatic === true
-    optimizeProc.command = automatic === true ? ["omakana", "optimize", "--if-due"] : ["omakana", "optimize"]
+    // omakana は答えを300秒まで待ち、だめなら理由を残して終わる。期限はその後に来るようにする。
+    // 使うのは、何か書いたかどうかだけ。
+    optimizeProc.command = Model.bounded(330, 16, automatic === true ? ["omakana", "optimize", "--if-due"] : ["omakana", "optimize"])
     optimizeProc.running = true
   }
 
@@ -69,11 +74,11 @@ BarWidget {
     var added = state.result === "ok" ? state.count : 0
     if (kind === "auto" && added === 0) return
     var words = state.added.map(function(word) { return Model.plainBody(word.text) })
-    noticeProc.command = ["omarchy-notification-send", "--app-name", "Omakana", "-g", "󱌴",
+    noticeProc.command = Model.bounded(10, 0, ["omarchy-notification-send", "--app-name", "Omakana", "-g", "󱌴",
       added > 0 ? strings.tn("notice.added", added).arg(Commons.I18n.formatNumber(added))
         : state.result === "failed" ? strings.t("notice.failed") : strings.t("notice.nothing"),
       added > 0 ? strings.t("notice.words").arg(words.slice(0, 5).join(strings.t("notice.separator")) + (words.length > 5 ? "…" : ""))
-        : state.result === "failed" ? strings.t("notice.open") : ""]
+        : state.result === "failed" ? strings.t("notice.open") : ""])
     noticeProc.running = true
   }
 
@@ -85,8 +90,8 @@ BarWidget {
 
   function openPage(path) {
     root.close()
-    openProc.command = ["xdg-open", root.repository + path]
-    openProc.running = true
+    // ブラウザーがそのまま動き続けることがあるので、待たずに切り離す。
+    Quickshell.execDetached(["xdg-open", root.repository + path])
   }
 
   // 切り替えは、入力していたアプリに焦点が戻ってから行う。
@@ -110,7 +115,7 @@ BarWidget {
     property string target: "omakana"
     interval: 200
     onTriggered: {
-      switchProc.command = ["fcitx5-remote", "-s", target]
+      switchProc.command = Model.bounded(5, 0, ["fcitx5-remote", "-s", target])
       switchProc.running = true
     }
   }
@@ -141,26 +146,29 @@ BarWidget {
 
   Process {
     id: statusProc
-    // コマンドがなくても onExited が来るように、シェルから呼ぶ。
-    command: ["sh", "-c", "command -v omakana >/dev/null || exit 127; exec omakana status --json"]
+    command: Model.bounded(10, 65536, ["omakana", "status", "--json"])
     stdout: StdioCollector { id: statusOut; waitForEnd: true }
     onExited: function(code) {
       var value = code === 0 ? Model.status(statusOut.text) : null
-      root.installed = value !== null
+      // 読めなかっただけなら、前の状態を残す。
       if (value) root.info = value
+      if (value || code === 127) root.installed = value !== null
+      root.unanswered = !value && code !== 127
       root.loaded = true
       if (root.stale) {
         root.stale = false
         Qt.callLater(root.refresh)
-      } else {
+      } else if (value) {
         root.notify()
+      } else {
+        root.announce = ""
       }
     }
   }
 
   Process {
     id: reportProc
-    command: ["sh", "-c", "command -v omakana >/dev/null || exit 127; exec omakana history report --json --days 7 --limit 200"]
+    command: Model.bounded(15, 524288, ["omakana", "history", "report", "--json", "--days", "7", "--limit", "200"])
     stdout: StdioCollector { id: reportOut; waitForEnd: true }
     onExited: function(code) { root.rows = code === 0 ? Model.review(reportOut.text, root.reviewRows) : [] }
   }
@@ -179,8 +187,10 @@ BarWidget {
     property bool automatic: false
     // まだ行わないときと、ほかのモニターのバーが行っているときは、何も書かない。
     stdout: StdioCollector { id: optimizeOut; waitForEnd: true }
-    onExited: {
-      if (optimizeOut.text !== "") root.announce = automatic ? "auto" : "manual"
+    onExited: function(code) {
+      // 自分で終わったときは 0 か 1。止められたときは、前回の結果しか残っていないので知らせない。
+      if (code !== 0 && code !== 1) root.failed = root.failed || !automatic
+      else if (optimizeOut.text !== "") root.announce = automatic ? "auto" : "manual"
       if (optimizeOut.text !== "" || !automatic) root.refresh()
     }
   }
@@ -190,7 +200,7 @@ BarWidget {
   // エージェントの一覧は、バーに置いていなければ開けない。そのときは端末での選び方を出す。
   Process {
     id: agentsProc
-    command: ["omarchy-shell", "omarchy.agents", "open"]
+    command: Model.bounded(10, 0, ["omarchy-shell", "omarchy.agents", "open"])
     onExited: function(code) {
       root.noAgentList = code !== 0
       if (code !== 0) root.popupOpen = true
@@ -198,12 +208,11 @@ BarWidget {
   }
 
   Process { id: switchProc }
-  Process { id: openProc }
 
   Process {
     id: updateProc
-    command: ["curl", "-fsS", "--proto", "=https", "--max-time", "10", "--max-filesize", "262144",
-      "-H", "Accept: application/vnd.github+json", "https://api.github.com/repos/eiei114/omakana/releases/latest"]
+    command: Model.bounded(15, 262144, ["curl", "-fsS", "--proto", "=https", "--max-time", "10", "--max-filesize", "262144",
+      "-H", "Accept: application/vnd.github+json", "https://api.github.com/repos/eiei114/omakana/releases/latest"])
     stdout: StdioCollector { id: updateOut; waitForEnd: true }
     onExited: function(code) {
       var release = code === 0 ? Model.parse(updateOut.text) : null
@@ -219,7 +228,7 @@ BarWidget {
     bar: root.bar
     text: "󱌴"
     dimmed: !root.active
-    tooltipText: !root.loaded ? "Omakana"
+    tooltipText: !root.loaded || (root.unanswered && !root.installed) ? "Omakana"
       : !root.installed ? strings.t("tooltip.missing")
       : root.active ? strings.t("tooltip.on") : strings.t("tooltip.off")
     onPressed: function(mouseButton) {

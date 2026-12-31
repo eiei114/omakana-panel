@@ -45,6 +45,7 @@ ShellRoot {
     property bool ready: true
     property bool active: true
     property bool failed: false
+    property bool unanswered: false
     property bool optimizing: false
     property int addedRows: 4
     property bool noAgentList: false

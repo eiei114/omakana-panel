@@ -6,6 +6,17 @@ function clean(value, limit) {
   return text.length > limit ? text.slice(0, limit - 1) + "…" : text
 }
 
+// 期限と出力の上限をつけてコマンドを動かす。上限は、シェルのメモリーに入る前に効く。
+// 上限を超えた分は読んで捨てるので、コマンドは途中で止まらない。コマンドがなければ 127 で終わる。
+// 期限が来たら TERM を送り、コマンドが後始末を終えるのを待つ。5秒たっても終わらなければ KILL を送る。
+// 内側の timeout は、シェルが終わって外側が消えても期限を守る。外側は、コマンドの子が出力を握ったまま残ったときのため。
+var guard = 'set -o pipefail; limit=$1 seconds=$2; shift 2; command -v "$1" >/dev/null || exit 127; '
+  + 'timeout --kill-after=5 "$seconds" "$@" | { head -c "$limit"; cat >/dev/null; }'
+
+function bounded(seconds, bytes, command) {
+  return ["timeout", "--kill-after=1", String(seconds + 6), "bash", "-c", guard, "bash", String(bytes), String(seconds)].concat(command)
+}
+
 function parse(raw) {
   try {
     var value = JSON.parse(raw)
@@ -110,4 +121,4 @@ function review(raw, limit) {
   return rows.slice(0, limit)
 }
 
-if (typeof module !== "undefined") module.exports = { optimize: optimize, clean: clean, version: version, newer: newer, status: status, review: review, thresholds: thresholds, plainBody: plainBody }
+if (typeof module !== "undefined") module.exports = { bounded: bounded, optimize: optimize, clean: clean, version: version, newer: newer, status: status, review: review, thresholds: thresholds, plainBody: plainBody }

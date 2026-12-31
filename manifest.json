@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "eiei114.omakana",
   "name": "Omakana",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "eiei114",
   "license": "MIT",
   "description": "Status, input history and misconversions of the Omakana Japanese input method.",

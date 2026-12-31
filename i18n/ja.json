@@ -4,6 +4,7 @@
   "tooltip.missing": "Omakana が入っていません",
   "missing.text": "このパネルを使うには、別に Omakana 本体を入れてください。",
   "missing.button": "入れ方を見る",
+  "unanswered.text": "Omakana から答えがありませんでした。パネルを開き直すと、もう一度確かめます。",
   "stopped.text": "fcitx5 が動いていません。",
   "disabled.text": "Omakana は入っていますが、入力方式にまだ加わっていません。",
   "disabled.button": "加える",
